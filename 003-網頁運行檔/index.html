@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>法務部矯正署彰化監獄戒護科矯正署宣達事項查詢系統</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css?v=20261126t" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" aria-label="業務主題分類導覽">
+      <div class="sidebar-brand">
+        <img src="assets/logo.png" alt="法務部矯正署徽章" class="brand-logo" />
+        <div class="brand-text">
+          <div class="brand-org">法務部矯正署彰化監獄</div>
+          <div class="brand-unit">戒護業務查詢系統</div>
+          <div class="brand-meta-row">
+            <span class="brand-badge">純內網離線版</span>
+            <span class="copyright-inline">Created by LCT</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">《監獄行刑法》章節分類</div>
+        <nav id="categoryNav" class="category-nav"></nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="openQuizBtn" class="quiz-launch-btn" type="button">
+          <span class="quiz-btn-icon">📝</span>
+          <span>宣達重點隨機測驗</span>
+        </button>
+        <div class="offline-note">
+          🔒 本系統完全離線運作於內網，不連線任何外部雲端或 AI API，零資料外洩風險。
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-main">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="開啟分類選單">☰</button>
+          <img src="assets/logo.png" alt="法務部矯正署徽章" class="topbar-logo" />
+          <div class="topbar-titles">
+            <h1 id="systemTitle">法務部矯正署彰化監獄戒護科矯正署宣達事項查詢系統</h1>
+            <p id="systemSubtitle">純內網離線版｜各組宣達事項彙整表重點</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div id="liveClock" class="live-clock" aria-label="目前日期與時間"></div>
+          <div class="stat-pill">
+            <span>收錄總筆數</span>
+            <strong id="totalCountBadge">0</strong>
+          </div>
+          <button id="mobileQuizBtn" class="mobile-quiz-btn" type="button">📝 隨機測驗</button>
+        </div>
+      </header>
+
+      <!-- Filter & Search Panel -->
+      <section class="filter-panel" aria-label="搜尋與篩選條件">
+        <!-- Group Pills -->
+        <div class="group-bar">
+          <span class="filter-bar-label">業務組別：</span>
+          <div id="groupPills" class="group-pills"></div>
+        </div>
+
+        <!-- Search + Year + Month -->
+        <div class="search-controls">
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="輸入關鍵字即時查詢（支援空白隔開多詞 AND 搜尋，例如：手機 檢查、戒具 施用、接見、巡邏）..."
+              autocomplete="off"
+            />
+            <button id="clearSearchBtn" class="clear-btn" type="button" title="清除關鍵字" hidden>✕</button>
+          </div>
+
+          <div class="select-group">
+            <label for="yearSelect" class="sr-only">年度篩選</label>
+            <select id="yearSelect" class="filter-select">
+              <option value="all">全部年度</option>
+            </select>
+
+            <label for="monthSelect" class="sr-only">月份篩選</label>
+            <select id="monthSelect" class="filter-select">
+              <option value="all">全部月份</option>
+            </select>
+
+            <button id="resetFiltersBtn" class="reset-btn" type="button">重設條件</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Keyword Word Cloud -->
+        <div class="hot-keywords">
+          <span class="hot-label">關鍵字文字雲：</span>
+          <div id="hotChips" class="word-cloud"></div>
+        </div>
+      </section>
+
+      <!-- Results Summary Bar -->
+      <div class="results-meta">
+        <div id="resultsSummary" class="results-summary">載入中...</div>
+        <div class="sort-wrap">
+          <button id="printResultsBtn" class="print-btn" type="button" title="列印目前篩選出的相關規定">🖨️ 列印查詢結果</button>
+          <label for="sortSelect">排序：</label>
+          <select id="sortSelect" class="sort-select">
+            <option value="desc">由新到舊</option>
+            <option value="asc">由舊到新</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Results List -->
+      <main id="resultsContainer" class="results-container" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Category Drawer Modal -->
+  <div id="mobileDrawer" class="drawer-backdrop" hidden>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="行動版分類選單">
+      <div class="drawer-header">
+        <div class="drawer-title">《監獄行刑法》章節分類</div>
+        <button id="closeDrawerBtn" class="modal-close" type="button" aria-label="關閉">✕</button>
+      </div>
+      <nav id="mobileCategoryNav" class="category-nav"></nav>
+    </div>
+  </div>
+
+  <!-- Quiz Modal -->
+  <div id="quizModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <img src="assets/logo.png" alt="" class="modal-logo" />
+          <div>
+            <h2 id="quizModalTitle">宣達事項重點隨機測驗</h2>
+            <p class="modal-sub">每次隨機抽選題目並打亂選項順序，強化執勤法規記憶</p>
+          </div>
+        </div>
+        <button id="closeQuizBtn" class="modal-close" type="button" aria-label="關閉測驗">✕</button>
+      </div>
+
+      <div id="quizBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="bulletins-data.js?v=20261126r"></script>
+  <script src="extra-groups-data.js?v=20261126d"></script>
+  <script src="custom-bulletins.js?v=20261126d"></script>
+  <script src="app.js?v=20261126e"></script>
+</body>
+</html>
